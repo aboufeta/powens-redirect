@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="fr">
+<!--
+  redirect.html — récepteur MINIMAL pour la redirection webview Powens.
+  Zéro logique serveur : page statique. Elle lit connection_id / error dans
+  l'URL et les affiche. À héberger sur n'importe quel hébergement HTTPS
+  statique (GitHub Pages, Cloudflare Pages, Netlify...) puis whitelister
+  l'URL dans Console Powens > Client Applications > Redirect URIs.
+-->
+<head>
+  <meta charset="utf-8">
+  <title>Connexion Powens</title>
+  <style>
+    body { font-family: -apple-system, sans-serif; display: grid; place-items: center;
+           min-height: 100vh; margin: 0; background: #f4faf7; color: #1a2b4b; }
+    .card { background: #fff; padding: 2rem 3rem; border-radius: 12px;
+            box-shadow: 0 2px 12px rgba(0,0,0,.08); text-align: center; }
+    .ok { color: #2e9e6b; } .err { color: #c0392b; }
+    code { background: #eef2f7; padding: 2px 6px; border-radius: 4px; }
+  </style>
+</head>
+<body>
+  <div class="card" id="card">Lecture des paramètres…</div>
+  <script>
+    const p = new URLSearchParams(location.search);
+    const card = document.getElementById("card");
+    if (p.get("error")) {
+      card.innerHTML = `<h2 class="err">Échec de la connexion</h2>
+        <p><code>${p.get("error")}</code></p><p>${p.get("error_description") || ""}</p>`;
+    } else if (p.get("connection_id")) {
+      card.innerHTML = `<h2 class="ok">Connexion réussie ✓</h2>
+        <p>connection_id : <code>${p.get("connection_id")}</code></p>
+        <p>La synchronisation tourne en arrière-plan.<br>
+        Retourne au terminal : <code>python3 powens_cli.py holdings</code></p>`;
+    } else {
+      card.innerHTML = `<h2>Retour webview</h2><p>Aucun paramètre reçu.</p>`;
+    }
+  </script>
+</body>
+</html>
