@@ -16,7 +16,6 @@
     .card { background: #fff; padding: 2rem 3rem; border-radius: 12px;
             box-shadow: 0 2px 12px rgba(0,0,0,.08); text-align: center; }
     .ok { color: #2e9e6b; } .err { color: #c0392b; }
-    code { background: #eef2f7; padding: 2px 6px; border-radius: 4px; }
   </style>
 </head>
 <body>
@@ -24,16 +23,25 @@
   <script>
     const p = new URLSearchParams(location.search);
     const card = document.getElementById("card");
+    // textContent, jamais innerHTML : les paramètres viennent de l'URL, n'importe qui peut les écrire.
+    const ligne = (balise, texte, classe) => {
+      const e = document.createElement(balise);
+      e.textContent = texte;
+      if (classe) e.className = classe;
+      card.append(e);
+    };
+    card.textContent = "";
     if (p.get("error")) {
-      card.innerHTML = `<h2 class="err">Échec de la connexion</h2>
-        <p><code>${p.get("error")}</code></p><p>${p.get("error_description") || ""}</p>`;
+      ligne("h2", "Échec de la connexion", "err");
+      ligne("p", p.get("error"));
+      if (p.get("error_description")) ligne("p", p.get("error_description"));
     } else if (p.get("connection_id")) {
-      card.innerHTML = `<h2 class="ok">Connexion réussie ✓</h2>
-        <p>connection_id : <code>${p.get("connection_id")}</code></p>
-        <p>La synchronisation tourne en arrière-plan.<br>
-        Retourne au terminal : <code>python3 powens_cli.py holdings</code></p>`;
+      ligne("h2", "Connexion réussie ✓", "ok");
+      ligne("p", "connection_id : " + p.get("connection_id"));
+      ligne("p", "Tu peux fermer cette page : la suite est automatique.");
     } else {
-      card.innerHTML = `<h2>Retour webview</h2><p>Aucun paramètre reçu.</p>`;
+      ligne("h2", "Retour webview");
+      ligne("p", "Aucun paramètre reçu.");
     }
   </script>
 </body>
